@@ -8,7 +8,7 @@ Drell-Yan comparisons, signal efficiencies and shapes, transfer factors, systema
 The plotter is the `WR_Plotter` submodule of WrCoffea and runs in the analyzer's environment:
 
 ```bash
-git clone --recursive -b billy_dev https://github.com/UMN-CMS/WrCoffea.git && cd WrCoffea
+git clone --recursive https://github.com/UMN-CMS/WrCoffea.git && cd WrCoffea
 git submodule update --init --recursive        # if the submodule is empty
 python3.12 -m venv .venv && .venv/bin/pip install -e ".[xrootd,test]"
 cd WR_Plotter && ../.venv/bin/python -m pytest tests -q
