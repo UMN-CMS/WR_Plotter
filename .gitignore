@@ -1,13 +1,27 @@
 rootfiles/
 *.root
-test/
+archive/
 plots/
+tables/
+fitting/outputs/
+
 # Ignore Python cache files
 __pycache__/
 *.pyc
 
-run_me.sh
-bin/compare_22_24_dy.py
-bin/compare_dy.py
-bin/compare_lo_nlo_dy.py
-make_cutflow_table.py
+# Generated outputs (plots, tables, toy-study results, combine cards, logs)
+*.png
+*.pdf
+*.csv
+*.txt
+*.log
+*.out
+
+# Build metadata and EOS-fallback outputs
+wrplotter.egg-info/
+outputs/
+
+# background_fit outputs
+background_fit/results*/
+background_fit/MATRIX*.md
+background_fit/EXPO2*.md

@@ -1,0 +1,155 @@
+# data/lumi.yaml
+# Luminosity, run, and signal configuration for each MC era.
+#
+# YAML anchors (*run3_signals) eliminate the repetition of signal mass-point
+# defaults across all Run3 eras; only RunII overrides them.
+#
+# A combination (a year, or all of Run 3) lists its eras under `sub_eras`; its
+# luminosity is the sum of theirs (derived, not repeated here).  The plotter reads
+# each era's histograms from its own directory and adds them; MC is already
+# normalized to each era's luminosity by the analyzer.  `plot_settings` names the
+# data/plot_settings file to use when the entry has none of its own (default:
+# default.yaml), and `label` is the name shown on plots.
+
+_run3_signals: &run3_signals
+  default_signal_resolved: signal_WR4000_N2100
+  default_signal_boosted: signal_WR4000_N100
+  cutflow_signals_resolved: [WR2000_N1100, WR4000_N2100, WR6000_N3100]
+  cutflow_signals_boosted:  [WR2000_N100,  WR4000_N100,  WR6000_N100]
+
+RunIISummer20UL16APV:
+  label: "2016 (preVFP)"
+  run: RunII
+  year: "2016"
+  lumi: 19.50    # processed luminosity of the skims_v2 data (brilcalc normtag_PHYSICS; e 19.497 / mu 19.495)
+  com: 13
+  default_signal_resolved: signal_WR4000_N2100
+  default_signal_boosted: signal_WR4000_N100
+  cutflow_signals_resolved: [WR2000_N1100, WR4000_N2100, WR6000_N3100]
+  cutflow_signals_boosted:  [WR2000_N100,  WR4000_N100,  WR6000_N100]
+
+RunIISummer20UL16:
+  label: "2016 (postVFP)"
+  run: RunII
+  year: "2016"
+  lumi: 16.81    # processed luminosity of the skims_v2 data (brilcalc normtag_PHYSICS; e 16.811 / mu 16.811)
+  com: 13
+  default_signal_resolved: signal_WR4000_N2100
+  default_signal_boosted: signal_WR4000_N100
+  cutflow_signals_resolved: [WR2000_N1100, WR4000_N2100, WR6000_N3100]
+  cutflow_signals_boosted:  [WR2000_N100,  WR4000_N100,  WR6000_N100]
+
+RunIISummer20UL17:
+  label: "2017"
+  run: RunII
+  year: "2017"
+  lumi: 42.04    # processed luminosity of the skims_v2 data (brilcalc normtag_PHYSICS; e 42.063 / mu 42.016; see WrCoffea wrcoffea/config.yaml)
+  com: 13
+  default_signal_resolved: signal_WR4000_N2100
+  default_signal_boosted: signal_WR4000_N100
+  cutflow_signals_resolved: [WR2000_N1100, WR4000_N2100, WR6000_N3100]
+  cutflow_signals_boosted:  [WR2000_N100,  WR4000_N100,  WR6000_N100]
+
+RunIISummer20UL18:
+  label: "2018"
+  run: RunII
+  year: "2018"
+  lumi: 59.52    # processed luminosity of the skims_v2 data (brilcalc normtag_PHYSICS; e 59.500 / mu 59.544; was the published 59.83 before 2026-10-10)
+  com: 13
+  default_signal_resolved: signal_WR4000_N2100
+  default_signal_boosted: signal_WR4000_N100
+  cutflow_signals_resolved: [WR2000_N1100, WR4000_N2100, WR6000_N3100]
+  cutflow_signals_boosted:  [WR2000_N100,  WR4000_N100,  WR6000_N100]
+
+Run3Summer22:
+  label: "2022 (preEE)"
+  run: Run3
+  year: "2022"
+  lumi: 8.08     # processed luminosity of the skims_v2 data, 2022B + C + D (see WrCoffea wrcoffea/config.yaml)
+  com: 13.6
+  plot_settings: run3_subera
+  <<: *run3_signals
+
+Run3Summer22EE:
+  label: "2022 (postEE)"
+  run: Run3
+  year: "2022"
+  lumi: 26.64    # processed luminosity of the skims_v2 data, 2022E + F + G
+  com: 13.6
+  plot_settings: run3_subera
+  <<: *run3_signals
+
+"2022":
+  run: Run3
+  year: "2022"
+  com: 13.6
+  sub_eras: [Run3Summer22, Run3Summer22EE]
+  <<: *run3_signals
+
+Run3Summer23:
+  label: "2023 (preBPix)"
+  run: Run3
+  year: "2023"
+  lumi: 18.59    # processed luminosity of the skims_v2 data, 2023B + 2023C (see WrCoffea wrcoffea/config.yaml)
+  com: 13.6
+  plot_settings: run3_subera
+  <<: *run3_signals
+
+Run3Summer23BPix:
+  label: "2023 (postBPix)"
+  run: Run3
+  year: "2023"
+  lumi: 9.675    # processed luminosity of the skims_v2 data, 2023D
+  com: 13.6
+  plot_settings: run3_subera
+  <<: *run3_signals
+
+"2023":
+  run: Run3
+  year: "2023"
+  com: 13.6
+  sub_eras: [Run3Summer23, Run3Summer23BPix]
+  <<: *run3_signals
+
+RunIII2024Summer24:
+  label: "2024"
+  run: Run3
+  year: "2024"
+  lumi: 109.70   # processed luminosity of the skims_v2 data (see WrCoffea wrcoffea/config.yaml)
+  com: 13.6
+  <<: *run3_signals
+
+"2024":
+  run: Run3
+  year: "2024"
+  com: 13.6
+  sub_eras: [RunIII2024Summer24]
+  plot_settings: RunIII2024Summer24
+  <<: *run3_signals
+
+RunIII2025Summer25:
+  label: "2025"
+  run: Run3
+  year: "2025"
+  lumi: 110.62   # processed luminosity of the skims_v2 data, preliminary normtag_BRIL (see WrCoffea wrcoffea/config.yaml)
+  com: 13.6
+  plot_settings: RunIII2024Summer24
+  mc_alias: RunIII2024Summer24   # data-only era: its MC, signal configs and mass points are the 2024 ones
+  <<: *run3_signals
+
+"2025":
+  run: Run3
+  year: "2025"
+  com: 13.6
+  sub_eras: [RunIII2025Summer25]
+  plot_settings: RunIII2024Summer24
+  <<: *run3_signals
+
+Run3:
+  run: Run3
+  year: "2022-2024"
+  com: 13.6
+  label: "Run 3"
+  sub_eras: [Run3Summer22, Run3Summer22EE, Run3Summer23, Run3Summer23BPix, RunIII2024Summer24]
+  plot_settings: RunIII2024Summer24
+  <<: *run3_signals

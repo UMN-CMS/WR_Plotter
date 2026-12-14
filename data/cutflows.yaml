@@ -1,0 +1,88 @@
+# data/cutflows.yaml
+# Cutflow presentation.  The cut sequence itself is read from the bin labels of the
+# analyzer's cutflow histograms (cutflow_<topology>/<channel>/<kind>[_unweighted]);
+# this file only says how to show it.
+
+# Data file whose cutflow fills the Data column: the stream of the trigger the
+# channel uses (WrCoffea analyzer.py).  Both data files fill every channel without
+# overlap removal, so the other stream would add a trigger-overlap subset.
+data_stream:
+  resolved:
+    ee: egamma
+    mumu: muon
+    em: muon        # the resolved e-mu trigger is the muon trigger
+  boosted:
+    ee: egamma
+    mumu: muon
+    em: egamma      # boosted e-mu = leading electron, electron trigger
+    me: muon        # boosted mu-e = leading muon, muon trigger (since 2026-10-14)
+
+# Display labels per cut key: `table` for LaTeX tables, `plot` for the x axis of the
+# cutflow plots (matplotlib mathtext).  Unknown keys fall back to the key itself.
+labels:
+  # resolved
+  # the events of the skims (two leptons, and two AK4 jets or one AK8 jet) that pass the event filters
+  no_cuts:                {table: 'Skim preselection and event filters', plot: 'Skim + filters'}
+  min_two_ak4_jets_pteta: {table: '$\geq$2 AK4 jets ($p_T > 40$, $|\eta| < 2.4$)', plot: '$\geq$2 jets ($p_T$, $\eta$)'}
+  min_two_ak4_jets_id:    {table: '$\geq$2 AK4 jets ($p_T$, $|\eta|$, tight ID w/ lepton veto)', plot: '$\geq$2 jets ($p_T$, $\eta$, ID)'}   # pT/eta and ID together since 2026-10-14
+  two_pteta_electrons:    {table: '$\geq$2 electrons ($p_T > 53$, $|\eta| < 2.5$)', plot: '$\geq$2 e ($p_T$, $\eta$)'}
+  two_pteta_muons:        {table: '$\geq$2 muons ($p_T > 53$, $|\eta| < 2.4$)', plot: '$\geq$2 $\mu$ ($p_T$, $\eta$)'}
+  two_pteta_em:           {table: '$\geq$1 electron + $\geq$1 muon ($p_T > 53$)', plot: '$\geq$1 e + $\geq$1 $\mu$ ($p_T$, $\eta$)'}
+  # Since 2026-10-12 the ID rows count leptons passing pT/eta and the ID together (tight); before, the ID alone.
+  two_id_electrons:       {table: '$\geq$2 electrons ($p_T$, $\eta$, HEEP ID)', plot: '$\geq$2 e ($p_T$, $\eta$, HEEP)'}
+  two_id_muons:           {table: '$\geq$2 muons ($p_T$, $\eta$, high-$p_T$ ID)', plot: '$\geq$2 $\mu$ ($p_T$, $\eta$, ID)'}
+  two_id_em:              {table: '$\geq$1 electron + $\geq$1 muon ($p_T$, $\eta$, ID)', plot: '$\geq$1 e + $\geq$1 $\mu$ ($p_T$, $\eta$, ID)'}
+  two_tight_leptons:      {table: 'Exactly two tight leptons', plot: '2 tight $\ell$'}   # files made before 2026-10-12
+  two_tight_electrons:    {table: 'Exactly two tight electrons', plot: '2 tight e'}
+  two_tight_muons:        {table: 'Exactly two tight muons', plot: '2 tight $\mu$'}
+  two_tight_em:           {table: 'Exactly one tight electron and one tight muon', plot: '1 tight e + 1 tight $\mu$'}
+  no_third_tight_lepton:  {table: 'No third tight lepton', plot: 'no 3rd tight $\ell$'}
+  lead_tight_lepton_pt60: {table: 'Leading tight lepton $p_T > 60$ GeV', plot: '$p_T^{\ell_1} > 60$'}
+  sublead_tight_pt53:     {table: 'Subleading tight lepton $p_T > 53$ GeV', plot: '$p_T^{\ell_2} > 53$'}   # files made before 2026-10-12
+  e_trigger:              {table: 'Electron trigger', plot: 'e trigger'}
+  mu_trigger:             {table: 'Muon trigger', plot: '$\mu$ trigger'}
+  emu_trigger:            {table: '$e\mu$ trigger (muon triggers)', plot: '$e\mu$ trigger'}
+  dr_all_pairs_gt0p4:     {table: '$\Delta R > 0.4$ (all pairs)', plot: '$\Delta R > 0.4$'}
+  hem_veto:               {table: 'HEM 15/16 veto (2018 only)', plot: 'HEM veto'}
+  mlljj_gt800:            {table: '$m(\ell\ell jj) > 800$ GeV', plot: '$m_{\ell\ell jj} > 800$'}
+  mll_gt200:              {table: '$m(\ell\ell) > 200$ GeV', plot: '$m_{\ell\ell} > 200$'}
+  mll_gt400:              {table: '$m(\ell\ell) > 400$ GeV', plot: '$m_{\ell\ell} > 400$'}
+  # the last row of a complete chain: the last cut with the region's SFs, lepton and (boosted) LSF;
+  # <cut>_<topology> overrides a label for one topology (cutflow.cut_label)
+  with_region_sfs:        {table: 'With lepton and LSF scale factors', plot: 'with lepton, LSF SFs'}
+  with_region_sfs_resolved: {table: 'With lepton scale factors', plot: 'with lepton SFs'}
+  # boosted.  Object rows (files since 2026-10-19): the AK8 jet and the chain's tight-lepton flavour, one
+  # requirement at a time, then the LSF requirement alone and the loose partner before its in-jet row.
+  min_one_ak8_jet_pteta:          {table: '$\geq$1 AK8 jet ($p_T > 200$, $|\eta| < 2.4$)', plot: '$\geq$1 AK8 ($p_T$, $\eta$)'}
+  min_one_ak8_jet_msd:            {table: '$\geq$1 AK8 jet ($p_T$, $|\eta|$, $m_{\mathrm{SD}} > 40$)', plot: '$\geq$1 AK8 ($p_T$, $\eta$, $m_{\mathrm{SD}}$)'}
+  min_one_ak8_jet_id:             {table: '$\geq$1 AK8 jet ($p_T$, $|\eta|$, $m_{\mathrm{SD}}$, tight ID)', plot: '$\geq$1 AK8 ($p_T$, $\eta$, $m_{\mathrm{SD}}$, ID)'}
+  one_pteta_electron:             {table: '$\geq$1 electron ($p_T > 53$, $|\eta| < 2.5$)', plot: '$\geq$1 e ($p_T$, $\eta$)'}
+  one_pteta_muon:                 {table: '$\geq$1 muon ($p_T > 53$, $|\eta| < 2.4$)', plot: '$\geq$1 $\mu$ ($p_T$, $\eta$)'}
+  one_id_electron:                {table: '$\geq$1 electron ($p_T$, $\eta$, HEEP ID)', plot: '$\geq$1 e ($p_T$, $\eta$, HEEP)'}
+  one_id_muon:                    {table: '$\geq$1 muon ($p_T$, $\eta$, high-$p_T$ ID)', plot: '$\geq$1 $\mu$ ($p_T$, $\eta$, ID)'}
+  min_one_ak8_jet_lsf:            {table: '$\geq$1 AK8 jet with LSF $> 0.75$', plot: '$\geq$1 AK8 with LSF'}
+  sf_loose_lepton:                {table: '$\geq$1 additional loose SF lepton', plot: '$\geq$1 loose SF $\ell$'}
+  of_loose_lepton:                {table: '$\geq$1 loose OF lepton', plot: '$\geq$1 loose OF $\ell$'}
+  boosted_tag:                    {table: 'Boosted tag', plot: 'Boosted tag'}
+  lead_is_electron:               {table: 'Leading lepton is $e$', plot: 'Leading $\ell$ = e'}
+  lead_is_muon:                   {table: 'Leading lepton is $\mu$', plot: 'Leading $\ell$ = $\mu$'}
+  lead_tight_lepton_pt60_boosted: {table: 'Leading tight lepton $p_T > 60$ GeV', plot: '$p_T^{\ell_1} > 60$'}
+  no_dy_pair:                     {table: 'No $60 < m(\ell\ell) < 150$ GeV pair', plot: 'No DY pair'}
+  ak8_jets_with_lsf:              {table: 'AK8 jet with LSF $> 0.75$ and $|\Delta\phi(\ell, J)| > 2$', plot: 'LSF AK8, $|\Delta\phi| > 2$'}
+  no_extra_tight_sr:              {table: 'No extra tight lepton', plot: 'No extra tight $\ell$'}
+  no_extra_tight_cr:              {table: 'No extra tight lepton', plot: 'No extra tight $\ell$'}
+  sf_lepton_in_ak8:               {table: 'Loose SF lepton in AK8 jet', plot: 'SF $\ell$ in AK8'}
+  no_of_lepton_in_ak8:            {table: 'No loose OF lepton in AK8 jet', plot: 'No OF $\ell$ in AK8'}
+  hem_veto_boosted_sr:            {table: 'HEM 15/16 veto (2018 only)', plot: 'HEM veto'}
+  hem_veto_boosted_cr:            {table: 'HEM 15/16 veto (2018 only)', plot: 'HEM veto'}
+  no_sf_lepton_in_ak8:            {table: 'No loose SF lepton in AK8 jet', plot: 'No SF $\ell$ in AK8'}
+  of_lepton_in_ak8:               {table: 'Loose OF lepton in AK8 jet', plot: 'OF $\ell$ in AK8'}
+  mll_gt200_boosted:              {table: '$m(\ell\ell) > 200$ GeV', plot: '$m_{\ell\ell} > 200$'}
+  mlj_gt800_boosted:              {table: '$m(\ell J) > 800$ GeV', plot: '$m_{\ell J} > 800$'}
+
+# Rows of cuts that only some eras apply (WrCoffea config.yaml), shown only for those eras or a
+# combination containing one: elsewhere the analyzer fills them as a pass-through.
+era_only:
+  hem_veto: [RunIISummer20UL18]
+  hem_veto_boosted_sr: [RunIISummer20UL18]
+  hem_veto_boosted_cr: [RunIISummer20UL18]

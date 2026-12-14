@@ -3,7 +3,7 @@
 variables:
   # Resolved region variables
   - name: mass_fourobject
-    label: "$m_{lljj}$"
+    label: "$m_{\\ell\\ell jj}$"
     unit: GeV
     nbins: 40
     xmin: 0
@@ -93,14 +93,14 @@ variables:
     xmax: 3.2
 
   - name: mass_dilepton
-    label: "$m_{ll}$"
+    label: "$m_{\\ell\\ell}$"
     unit: GeV
     nbins: 60
     xmin: 0
     xmax: 300
 
   - name: pt_dilepton
-    label: "$p_{T}^{ll}$"
+    label: "$p_{T}^{\\ell\\ell}$"
     unit: GeV
     nbins: 40
     xmin: 0
@@ -114,45 +114,45 @@ variables:
     xmax: 800
 
   - name: mass_threeobject_leadlep
-    label: "$m_{l_{\\mathrm{pri}}jj}$"
+    label: "$m_{\\ell_{1}jj}$"
     unit: GeV
     nbins: 40
     xmin: 0
     xmax: 4000
 
   - name: pt_threeobject_leadlep
-    label: "$p^{T}_{l_{\\mathrm{pri}}jj}$"
+    label: "$p_{T}^{\\ell_{1}jj}$"
     unit: GeV
     nbins: 40
     xmin: 0
     xmax: 800
 
   - name: mass_threeobject_subleadlep
-    label: "$m_{l_{\\mathrm{sec}}jj}$"
+    label: "$m_{\\ell_{2}jj}$"
     unit: GeV
     nbins: 40
     xmin: 0
     xmax: 4000
 
   - name: pt_threeobject_subleadlep
-    label: "$p^{T}_{l_{\\mathrm{sec}}jj}$"
+    label: "$p_{T}^{\\ell_{2}jj}$"
     unit: GeV
     nbins: 40
     xmin: 0
     xmax: 800
 
   - name: pt_fourobject
-    label: "$p^{T}_{lljj}$"
+    label: "$p_{T}^{\\ell\\ell jj}$"
     unit: GeV
     nbins: 50
     xmin: 0
     xmax: 1500
 
   - name: LSF_leading_AK8Jets
-    label: "LSF3_leadingAK8Jets"
-    nbins: 100
-    xmin: 0
-    xmax: 1.1
+    label: "$\\mathrm{LSF}_{3}$ of the leading AK8 jet"
+    nbins: 300
+    xmin: -1
+    xmax: 2
 
   - name: pt_leading_loose_lepton
     label: "$p_{T}$ of the leading loose lepton"
@@ -193,21 +193,47 @@ variables:
     xmax: 3.2
 
   - name: pt_twoobject
-    label: "$p^{T}_{lj}$"
+    label: "$p_{T}^{\\ell J}$"
     unit: GeV
     nbins: 50
     xmin: 0
     xmax: 1500
 
   - name: mass_twoobject
-    label: "$m_{lj}$"
+    label: "$m_{\\ell J}$"
     unit: GeV
     nbins: 40
     xmin: 0
     xmax: 4000
 
   - name: dPhi_leading_tightlepton_AK8Jet
-    label: "$\\Delta\\phi(\\ell, \\mathrm{AK8\\ jet})$"
-    nbins: 64
+    label: "$|\\Delta\\phi(\\ell, \\mathrm{AK8\\ jet})|$"
+    nbins: 48
+    xmin: 2
+    xmax: 3.1416
+
+  - name: dR_loose_lepton_AK8Jet
+    label: "$\\Delta R(\\ell_{\\mathrm{loose}}, \\mathrm{AK8\\ jet})$"
+    nbins: 100
     xmin: 0
-    xmax: 3.2
+    xmax: 5
+
+  - name: msd_leading_AK8Jets
+    label: "$m_{\\mathrm{SD}}$ of the leading AK8 jet"
+    unit: GeV
+    nbins: 200
+    xmin: 0
+    xmax: 1000
+
+  # Both topologies
+  - name: npv_good
+    label: "Number of good primary vertices"
+    nbins: 100
+    xmin: -0.5
+    xmax: 99.5
+
+  - name: n_ak4_jets
+    label: "Number of AK4 jets"
+    nbins: 10
+    xmin: -0.5
+    xmax: 9.5

@@ -1,349 +1,287 @@
 # WR Plotter
 
-Plotting tools for the WR analysis. Takes ROOT histogram files produced by the WrCoffea analyzer and generates stacked MC + data plots, DY comparison overlays, signal closure studies, and transfer factor plots.
+Plots and tables from the WrCoffea analyzer's ROOT files: stacked data and simulation, cutflows,
+Drell-Yan comparisons, signal efficiencies and shapes, transfer factors, systematics tables.
 
-## Table of Contents
-- [Quick Start](#quick-start)
-  - [Prerequisites](#prerequisites)
-  - [Making Stackplots](#making-stackplots)
-  - [Output Locations](#output-locations)
-  - [Filtering by Region](#filtering-by-region)
-  - [Filtering by Variable](#filtering-by-variable)
-  - [Signal Overlays](#signal-overlays)
-  - [Unblinding](#unblinding)
-- [Command Reference](#command-reference)
-- [Other Scripts](#other-scripts)
-  - [compare_dy.py](#compare_dypy)
-  - [make_cutflow_table.py](#make_cutflow_tablepy)
-  - [signal_closure.py](#signal_closurepy)
-  - [transfer_factor_tt_tW.py](#transfer_factor_tt_twpy)
-- [Repository Structure](#repository-structure)
-- [Configuration](#configuration)
-  - [EOS / CERNBox Setup](#eos--cernbox-setup)
-  - [Plot Settings YAML](#plot-settings-yaml)
-- [Getting Started](#getting-started)
+## Setup
 
----
-
-## Quick Start
-
-### Prerequisites
-Run at least `RunIII2024Summer24` in the WrCoffea analyzer. The following files should exist:
-```
-rootfiles/Run3/2024/RunIII2024Summer24/WRAnalyzer_DYJets.root
-rootfiles/Run3/2024/RunIII2024Summer24/WRAnalyzer_tt_tW.root
-rootfiles/Run3/2024/RunIII2024Summer24/WRAnalyzer_Nonprompt.root
-rootfiles/Run3/2024/RunIII2024Summer24/WRAnalyzer_Other.root
-rootfiles/Run3/2024/RunIII2024Summer24/WRAnalyzer_EGamma.root
-rootfiles/Run3/2024/RunIII2024Summer24/WRAnalyzer_Muon.root
-rootfiles/Run3/2024/RunIII2024Summer24/WRAnalyzer_signal_WR4000_N2100.root
-rootfiles/Run3/2024/RunIII2024Summer24/WRAnalyzer_signal_WR4000_N100.root
-```
-
----
-
-### Making Stackplots
-
-Plot all variables in all analysis regions:
-```bash
-python3 bin/make_stackplots.py --era RunIII2024Summer24 --local-plots
-```
-This produces resolved and boosted plots for all control and signal regions. Signal regions are blinded by default with a signal overlay shown instead of data.
-
-List available eras:
-```bash
-python3 bin/make_stackplots.py --list-eras
-```
-Currently `RunIISummer20UL18` and `RunIII2024Summer24` are confirmed to work.
-
-If you used `--dir` in the analyzer, pass the same subdirectory here:
-```bash
-python3 bin/make_stackplots.py --era RunIISummer20UL18 --dir my_directory --local-plots
-```
-
----
-
-### Output Locations
-
-With `--local-plots`, plots are saved locally:
-```
-plots/<Run>/<Year>/<Era>/<Region>_<Dataset>/<Variable>_<Region>.pdf
-```
-Example:
-```
-plots/Run3/2024/RunIII2024Summer24/resolved_dy_cr_EGamma/pt_leading_jet_resolved_dy_cr.pdf
-```
-
-Without `--local-plots`, plots are uploaded to EOS/CERNBox. See [EOS / CERNBox Setup](#eos--cernbox-setup) for configuration.
-
----
-
-### Filtering by Region
-
-Plot a specific region with `-r`:
-```bash
-python3 bin/make_stackplots.py --era RunIII2024Summer24 -r resolved_dy_cr --local-plots
-```
-List available regions:
-```bash
-python3 bin/make_stackplots.py --era RunIII2024Summer24 --list-regions
-```
-
----
-
-### Filtering by Variable
-
-Plot a specific variable with `-v`:
-```bash
-python3 bin/make_stackplots.py --era RunIII2024Summer24 -r resolved_dy_cr -v pt_leading_jet --local-plots
-```
-Comma-separated lists work too:
-```bash
-python3 bin/make_stackplots.py --era RunIII2024Summer24 -v pt_leading_jet,pt_leading_lepton --local-plots
-```
-List available variables:
-```bash
-python3 bin/make_stackplots.py --list-variables
-```
-
----
-
-### Signal Overlays
-
-In signal regions, a default signal sample is overlaid automatically (depends on era and region topology). Override with `-s`:
-```bash
-# Single signal sample
-python3 bin/make_stackplots.py --era RunIII2024Summer24 -s signal_WR6000_N3100 --local-plots
-
-# Multiple signal samples (all overlaid on every SR)
-python3 bin/make_stackplots.py --era RunIII2024Summer24 -s signal_WR4000_N2100,signal_WR4000_N100 --local-plots
-```
-Samples that don't have histograms for a given region are silently skipped.
-
----
-
-### Unblinding
-
-Signal regions are blinded by default. Unblind with `--unblind` (safe for RunII):
-```bash
-python3 bin/make_stackplots.py --era RunIISummer20UL18 --unblind --local-plots
-```
-Run3 unblinding is blocked.
-
----
-
-## Command Reference
-
-### make_stackplots.py
-
-| Flag | Short | Arguments | Description |
-|------|-------|-----------|-------------|
-| `--era` | | `<era_name>` | **Required.** Era to process (e.g., `RunIII2024Summer24`) |
-| `--region` | `-r` | `<name>` | Region(s) to plot. Repeat or comma-separate |
-| `--variable` | `-v` | `<name>` | Variable(s) to plot. Repeat or comma-separate |
-| `--signal` | `-s` | `<sample>` | Signal sample(s) to overlay on SR plots. Repeat or comma-separate |
-| `--local-plots` | | | Save to `plots/` instead of EOS |
-| `--unblind` | | | Show data in signal regions |
-| `--dir` | | `<subdir>` | Subdirectory under input/output paths |
-| `--name` | | `<suffix>` | Append suffix to filenames |
-| `--plot-config` | `-c` | `<yaml>` | Custom plot settings YAML |
-| `--variable-rebin` | | | Use variable-width bins from YAML |
-| `--list-eras` | | | List eras and exit |
-| `--list-regions` | | | List regions for era and exit |
-| `--list-variables` | | | List variables and exit |
-
-### Examples
-```bash
-# All regions and variables
-python3 bin/make_stackplots.py --era RunIII2024Summer24 --local-plots
-
-# Single region, single variable
-python3 bin/make_stackplots.py --era RunIII2024Summer24 -r resolved_dy_cr -v pt_leading_jet --local-plots
-
-# Multiple regions and variables
-python3 bin/make_stackplots.py --era RunIII2024Summer24 -r resolved_dy_cr,boosted_sr -v pt_leading_jet,mass_dilepton --local-plots
-
-# Custom signal overlay
-python3 bin/make_stackplots.py --era RunIII2024Summer24 -s signal_WR4000_N2100,signal_WR4000_N100 --local-plots
-
-# Unblind RunII with custom directory
-python3 bin/make_stackplots.py --era RunIISummer20UL18 --unblind --dir my_analysis --local-plots
-```
-
----
-
-## Other Scripts
-
-### compare_dy.py
-
-Compare DYJets histograms in three modes:
+The plotter is the `WR_Plotter` submodule of WrCoffea and runs in the analyzer's environment:
 
 ```bash
-# LO vs NLO within one era
-python3 bin/compare_dy.py --mode lo-nlo --era RunIII2024Summer24
-
-# 2024 NLO mll-binned vs 2022 LO HT-binned
-python3 bin/compare_dy.py --mode mll-vs-ht --era 2022
-
-# Compare DYJets between two eras
-python3 bin/compare_dy.py --mode cross-era --era RunIII2024Summer24 --ref-era RunIISummer20UL18
+git clone --recursive https://github.com/UMN-CMS/WrCoffea.git && cd WrCoffea
+git submodule update --init --recursive        # if the submodule is empty
+python3.12 -m venv .venv && .venv/bin/pip install -e ".[xrootd,test]"
+cd WR_Plotter && ../.venv/bin/python -m pytest tests -q
 ```
 
-### make_cutflow_table.py
+Inputs are the analyzer's outputs, `rootfiles/<Run>/<Year>/<Era>/<dir>/WRAnalyzer_<sample>.root`,
+each with a manifest `WRAnalyzer_<sample>_systematics.json` next to it. A stack needs the four
+background files, the two data files and, for the signal regions, the signal files.
 
-Generate a LaTeX cutflow table from analyzer output:
-```bash
-python3 make_cutflow_table.py --era RunIII2024Summer24
-```
+## Options
 
-### signal_closure.py
+Every command runs from `WR_Plotter/` with the analyzer's environment and reads one analyzer
+production, `rootfiles/<Run>/<Year>/<Era>/<dir>/`. `--help` lists every option of a command; this
+page lists the ones that change what is produced.
 
-Run2 vs Run3 signal closure study (in `scripts/`):
-```bash
-python3 scripts/signal_closure.py
-```
+| Option | Meaning |
+| --- | --- |
+| `--era` | one era, or a combination from `data/lumi.yaml` (`2022`, `2023`, `2024`, `Run3`): the eras' histograms are added and the luminosities summed; every era is read from its own `rootfiles/.../<dir>`, so all need the same `--dir`. A sample or histogram missing from some eras is reported. |
+| `--dir` | the analyzer's `--dir` tag: the directory under `rootfiles/<Run>/<Year>/<Era>/` that holds the files (`run_production.py` without `--dir` names it by its date, `YYYYMMDD`); a missing file lists the sets present |
+| `--eos` | plots to EOS, `/eos/user/<you>/<Run>/<Year>/<Era>/<dir>/` (`wrplotter/paths.py` reads `EOSUSER`, `EOSUSER_PATH`, `EOS_BASE`, `EOS_ENDPOINT`); without it they go under `plots/`. Tables always go to `tables/`. |
+| `-r`, `-v`, `-s` | regions, variables, signal samples; repeat or comma-separate. `--list-regions`, `--list-variables`, `--list-eras` print the choices. |
+| `--dy TAG[=DIR]` | the Drell-Yan sample, next section |
 
-### transfer_factor_tt_tW.py
+Outputs mirror the input path: `plots/<Run>/<Year>/<Era>/<dir>/...` and `tables/<Run>/<Year>/<Era>/<dir>/...`;
+a combination writes to `plots/Run3/<year>/<year>/` or `plots/Run3/2022-2024/Run3/`.
 
-Compute SR / flavor-CR transfer factors for tt+tW (in `scripts/`):
-```bash
-python3 scripts/transfer_factor_tt_tW.py
-```
+- Each region takes one data stream: EGamma for the ee regions and `wr_emu_boosted_flavor_cr`, Muon
+  for the μμ regions, `wr_resolved_flavor_cr` and `wr_mue_boosted_flavor_cr`.
+- Blinding is the analyzer's. Signal-region data appears only from files made with its `--unblind`
+  (Run 2 only); files without a `blinding` record in their manifest show no signal-region data.
+- The systematic band holds every variation the files carry (`data/systematics.yaml`): `scale` is the
+  envelope of the μR, μF and μRμF variations, `pdf` and `alphas` are formed from the stored members at
+  the plot binning. A combination adds variations era by era; an era without one adds its nominal
+  and is reported.
 
----
+## Drell-Yan samples
 
-## Repository Structure
+| Tag | File in `--dir` | Made by |
+| --- | --- | --- |
+| `lo_ht` (default: LO HT-binned, not reweighted) | `WRAnalyzer_DYJets.root` | `run_analysis.py <era> DYJets` |
+| `lo_ht_zpt`, `lo_ht_zpt_reshape` | `WRAnalyzer_DYJets_<tag>.root` | `--dy-reweight zpt`, `zpt+reshape` |
+| `lo_inc`, `nlo_inc`, `nlo_mll`, `nlo_njet`, `nlo_ptll` | `WRAnalyzer_DYJets_<tag>.root` | `--dy <tag>` |
 
-```
-WR_Plotter/
-├── bin/                              # Production CLI scripts
-│   ├── make_stackplots.py            #   Stacked MC + data plots
-│   └── compare_dy.py                 #   DY comparison overlays (LO/NLO, cross-era)
-├── scripts/                          # One-off analysis scripts
-│   ├── signal_closure.py             #   Run2 vs Run3 signal closure
-│   └── transfer_factor_tt_tW.py      #   SR/CR transfer factors
-├── wrplotter/                        # Core library
-│   ├── config.py                     #   Load lumi, kfactors, plot settings
-│   ├── io.py                         #   File I/O, EOS upload, repo_root()
-│   ├── regions.py                    #   Analysis region definitions
-│   ├── variables.py                  #   Physics variable definitions
-│   ├── sample_groups.py              #   Sample grouping and styling
-│   ├── histo.py                      #   Histogram loading and rebinning (high-level)
-│   ├── histogram_utils.py            #   Histogram rebinning and manipulation (low-level)
-│   ├── plotting_helpers.py           #   Matplotlib/mplhep CMS plot formatting
-│   └── cli_utils.py                  #   CLI helpers (parse_multi, setup_logging)
-├── data/                             # Configuration files
-│   ├── lumi.json                     #   Luminosity, run, year, CoM per era
-│   ├── kfactors.yaml                 #   MC scale factors
-│   ├── plot_settings/                #   Per-era rebin/xlim/ylim YAML configs
-│   │   ├── RunIII2024Summer24.yaml
-│   │   ├── RunIISummer20UL18.yaml
-│   │   └── ...
-│   └── sample_groups/                #   Per-era sample grouping and colors
-│       ├── base.yaml
-│       ├── RunIII2024Summer24.yaml
-│       └── ...
-├── tests/                            # Unit tests (pytest)
-│   ├── test_config.py
-│   ├── test_regions.py
-│   ├── test_histogram_utils.py
-│   ├── test_plotting_helpers.py
-│   └── test_cli_utils.py
-├── test/                             # Development/validation studies
-│   ├── mll_study/                    #   Dilepton mass optimization
-│   └── ...                           #   Cross-era comparisons, SF validation
-├── rootfiles/                        # Input ROOT histograms (from analyzer)
-│   └── <Run>/<Year>/<Era>/           #   e.g., Run3/2024/RunIII2024Summer24/
-├── plots/                            # Output plots (created by --local-plots)
-├── make_cutflow_table.py             # Cutflow LaTeX table generator
-├── pytest.ini
-├── requirements.txt
-└── README.md
-```
+`--dy TAG` picks one; several tags give one plot set each; `TAG=DIR` reads the file from another
+directory. Sets made before 2026-10-12 kept each variant as `WRAnalyzer_DYJets.root` in
+`<dir>_<TAG>_dy/`, which is still read when the file is not in `--dir`. A file whose reweighting does
+not match its tag is refused. `nlo_ptll` is unstitched slices, not a prediction.
 
----
+## Commands
 
-## Configuration
-
-### EOS / CERNBox Setup
-
-Without `--local-plots`, plots upload to `/eos/user/<first-char>/<username>/...`. The EOS username defaults to `$USER`. If your CERN username differs from your local login (e.g., LPC username `bjackson` but CERN username `wijackso`), set one of these in `~/.bashrc`:
+### Stack plots
 
 ```bash
-# Option 1: CERN username (builds path as first-char/username)
-export EOSUSER=wijackso        # -> /eos/user/w/wijackso/...
-
-# Option 2: Full path segment
-export EOSUSER_PATH=w/wijackso # -> /eos/user/w/wijackso/...
-
-# Option 3: Override the entire EOS root
-export EOS_BASE=/eos/user/w/wijackso
+../.venv/bin/python bin/make_stackplots.py --era RunIII2024Summer24 --dir <tag>
 ```
 
-Additional environment variables:
+Data over the stacked backgrounds for every region and variable, signal overlays in the signal
+regions, the systematic band. Output: `plots/<...>/<dir>/stack_dy_<tag>/<region>/<variable>_<region>.pdf`.
 
-| Variable | Description |
-|----------|-------------|
-| `EOS_ENDPOINT` | xrdfs/xrdcp hostname (default: `eosuser.cern.ch`) |
-| `FORCE_EOS` | Set to `1` to use EOS even if `/eos` is not mounted |
-| `FORCE_LOCAL` | Set to `1` to always write locally instead of EOS |
+- `--run2-binning`: the m(W_R) observables in the Run 2 fit bins, into `stack_dy_<tag>_run2_binning/`;
+  `--per-gev` divides by the bin width.
+- `-s`: the overlaid points; default the era's 2, 4 and 6 TeV reference points
+  (`cutflow_signals_<topology>` in `data/lumi.yaml`).
+- `--no-syst`: statistical band only. `--plot-config`: another plot-settings file. `--extra-label`: a
+  line under the region text. `--dry-run` lists the plots.
 
-### Plot Settings YAML
+### Cutflows
 
-Each era has a YAML file in `data/plot_settings/` controlling rebinning and axis ranges per region and variable. Example:
-
-```yaml
-wr_resolved_flavor_cr:
-  pt_leading_jet:
-    rebin: 4
-    xlim: [0, 600]
-    ylim: [1, 1e6]
-```
-
-Override with `--plot-config <path>`.
-
----
-
-## Getting Started
-
-If you cloned WrCoffea and the WR_Plotter submodule is empty:
 ```bash
-git submodule update --init --recursive
-```
-Or clone with `--recursive`:
-```bash
-git clone --recursive git@github.com:UMN-CMS/WrCoffea.git
+../.venv/bin/python bin/make_cutflows.py --era RunIII2024Summer24 --dir <tag>
 ```
 
-Create a branch in the submodule:
+Per topology and channel: cumulative and one-cut yields, weighted and raw, with running and relative
+efficiencies. Output: `tables/<...>/<dir>/cutflows_dy_<tag>/cutflow_<variant>_<topology>_<channel>.tex`,
+`cutflows.txt` and `preview.pdf`; plots `plots/<...>/<dir>/cutflows_dy_<tag>/<topology>_<channel>/<variant>.pdf`.
+
+- `--topology`, `--channel`, `-s` (the signal columns). `--no-plots`, `--no-tables`, `--no-pdf`.
+- Row labels and the data stream per channel: `data/cutflows.yaml`. Blinded rows are marked.
+
+### Signal cutflows
+
 ```bash
-cd WR_Plotter
-git checkout -b branch_name
-git push -u origin branch_name
+../.venv/bin/python bin/make_signal_cutflows.py --era RunIII2024Summer24 --dir <tag>
 ```
 
-Install dependencies:
+Yields and efficiencies per (m_WR, m_N) point, from every `WRAnalyzer_signal_WR<m>_N<m>.root` in
+`--dir`; resolved, or boosted with `--boosted`. Output:
+`tables/<...>/<dir>/signal_outputs/signal_cutflows/signal_<table>_<topology>_<channel>_<variant>.tex`,
+`signal_cutflows.txt`, `preview.pdf`.
+
+- `--mode fixed-wr | fixed-n | wr-compare | channel-compare`, `--wr-mass`, `--efficiency running|relative`,
+  `--onecut`. `--channel` prints one channel to the terminal instead (`--format latex` to write it).
+
+### Signal plots
+
 ```bash
-python3 -m pip install -r requirements.txt
+../.venv/bin/python bin/make_signal_plots.py --era RunIII2024Summer24 --dir <tag>
 ```
 
-### Grid Proxy
+One era's signal: A × ε against m_N and over the grid, the signal in the control regions, σ and k,
+mass shapes and resolution, kinematics, cutflow plots. Output:
+`plots/<...>/<dir>/signal_outputs/signal_plots/{efficiency,efficiency_map,cr_fraction,xsec,kfactor,mass,resolution,kinematics,cutflow}/`,
+tables `tables/<...>/<dir>/signal_outputs/signal_plots/efficiency.csv` and `latex/`.
+
+- `--points` (default the era's reference points), `--max-shapes`, `--no-kinematics`, `--no-pdf`.
+- Cross sections come from the analyzer's `data/configs/<...>/<Era>_signal.json` (`--analyzer-root`,
+  or `--fileset` for a run made with another fileset).
+
+### Signal across eras
+
 ```bash
-voms-proxy-init --rfc --voms cms -valid 192:00
+../.venv/bin/python bin/compare_signal_eras.py --era RunIII2024Summer24 --era 2022 --era 2023 --dir <tag>
 ```
 
-### ROOT (LCG)
-At LPC:
+Signal efficiencies and shapes across eras; each `--era ERA[=DIR]` is one set, the first the
+reference of every ratio. Output:
+`plots/<...>/<ref dir>/signal_outputs/signal_compare/<era>_vs_<era>.../{efficiency,resolution,mass,cutflow,kinematics}/`,
+tables `efficiency.csv`, `scale_factors.csv`, `cutflow.csv`, `summary.txt`, `efficiency_tables.txt`, `latex/`.
+
+- `--points`, `--label` (one per set), `--name`, `-o`, `--no-kinematics`, `--no-pdf`.
+- Cross sections and skim counts come from the analyzer checkout (`--analyzer-root`, `--fileset ERA=PATH`).
+
+### Signal theory uncertainties
+
 ```bash
-source /cvmfs/sft.cern.ch/lcg/views/LCG_106/x86_64-el9-gcc13-opt/setup.sh
-```
-At UMN:
-```bash
-source /cvmfs/sft.cern.ch/lcg/views/LCG_104/x86_64-centos8-gcc11-opt/setup.sh
+../.venv/bin/python bin/plot_signal_theory_uncertainties.py --era RunIII2024Summer24 --dir <tag> --theory-dir <systs tag>
 ```
 
-### Running Tests
+Scale, PDF, α_S and parton-shower changes of the signal-region yields against m_WR, from a signal set
+made with `--systs scale pdf ps` (`--theory-dir`, default `--dir`). Output:
+`plots/<...>/<dir>/signal_outputs/signal_theory/<topology>_<channel>_mN100.pdf`, `_mNhalf.pdf`, `theory_uncertainties.csv`.
+
+### Signal event-level plots
+
 ```bash
-cd WR_Plotter
-python -m pytest -v
+../.venv/bin/python bin/signal_event_plots.py fill --era RunIII2024Summer24 --point WR4000_N2100 --flavour El --out <hists>
+../.venv/bin/python bin/signal_event_plots.py plot --out <hists> --era RunIII2024Summer24 --dir <tag>
 ```
+
+The signal plots that need generator particles or objects before a cut (the AN-19-083 Figs. 3-5,
+10-12 and 83-87 analogues). `fill` runs one mass point and flavour through the analyzer's corrections
+and object selection into `<hists>`; `plot` draws every filled point. Needs the analyzer checkout.
+Output: `plots/<...>/<dir>/signal_outputs/event_level/`.
+
+### Systematics tables
+
+```bash
+../.venv/bin/python bin/make_systematics_tables.py --era RunIII2024Summer24 --dir <tag>
+```
+
+Per region, at the plot binning (the fit binning for the mass observables): the change of each
+process's yield under every variation the files carry, the largest per-bin change, the absent
+sources named. Output: `tables/<...>/<dir>/systematics_dy_<tag>/systematics_<variable>_<region>.{txt,md,tex}`
+and `systematics.{txt,md,csv}` for all regions.
+
+- `--per-bin` adds the per-bin tables. `-v` adds variables beyond the mass observable; `-s` the
+  tabulated signals. `--dry-run` lists the tables.
+
+### Drell-Yan comparisons
+
+```bash
+../.venv/bin/python bin/compare_dy.py --era RunIII2024Summer24 --dir <tag>
+```
+
+The DY samples alone and inside the total background, the first sample of each comparison the
+reference. Output: `plots/<...>/<dir>/dy_compare/[<comparison>/]{abs,shape,stat,total,total_scaled}/<region>/<variable>_<region>.pdf`
+(`dy_compare_run2_binning/` with `--run2-binning`).
+
+| Comparison | Samples | Question |
+| --- | --- | --- |
+| `all` | `lo_ht`, `lo_ht_zpt_reshape`, `lo_inc`, `nlo_inc`, `nlo_mll`, `nlo_njet` | every DY prediction together |
+| `lo` | `lo_ht`, `lo_inc`, `lo_ht_zpt_reshape` | HT slicing against inclusive LO; the Z-pT reweight and reshape |
+| `nlo` | `nlo_inc`, `nlo_mll`, `nlo_njet` | the NLO samples against the inclusive one |
+| `lo_vs_nlo_inclusive` | `lo_inc`, `nlo_inc` | the generator difference alone |
+| `lo_ht_vs_nlo` | `lo_ht`, `nlo_inc`, `nlo_mll`, `nlo_njet` | the default DY against the NLO samples |
+
+- `--comparison` picks named comparisons (default every one, `data/dy_comparisons.yaml`); a `--dy` list
+  compares those samples instead.
+- `abs`: each sample with the ratio to the reference; `shape`: unit yield; `stat`: relative statistical
+  uncertainty and N_eff per bin; `total`: the total background with each sample, with data in the
+  control regions; `total_scaled`: control regions, each prediction scaled to the data yield.
+- `--plots core` (default: the fit observables and the variables the DY corrections act on, in the DY
+  CRs and SRs) or `all`.
+
+### Drell-Yan Z-pT reweight
+
+```bash
+../.venv/bin/python bin/plot_dy_zpt_reweight.py --era RunIII2024Summer24 --dir <tag> --dy lo_ht,lo_ht_zpt
+```
+
+The era's Z-pT payload (`config.yaml` `dy_zpt_reweight`; `--payload` another, `--reference` the
+Run 2 overlay) and, with `--dir`, the reweighted over the unreweighted DY in the DY control
+regions' pT(ll) (`--dy before,after`). Output: `plots/<...>/[<dir>/]dy_zpt_reweight/{qcd_ratio,qcd_ratio_full_range,ew_correction,weight,spectra}.pdf`
+and `applied/<region>.pdf`.
+
+### Drell-Yan jet-pT reshape
+
+```bash
+../.venv/bin/python bin/plot_dy_reshape.py --era RunIII2024Summer24 --dir <tag>
+```
+
+The era's reshape payload (`config.yaml` `dy_reshape`; `--payload` another, `--tag` names its
+outputs): (data − non-DY MC) / DY MC against the leading AK4 jet pT in the resolved DY control
+regions and the AK8 jet pT in the boosted ones, ee and μμ combined, with the channel difference as a
+band. `--after DIR` adds the DY CR2 closure stacks of a `--study dy-cr-split` production before and
+after the reshape derived in CR1. Output: `plots/<...>/[<dir>/]dy_reshape/ratio_{resolved,boosted}[_<tag>].pdf`
+and `cr2_closure/<region>/<variable>_<region>_{before,after}.pdf`.
+
+### Event weights
+
+```bash
+../.venv/bin/python bin/plot_event_weights.py --era RunIII2024Summer24 --dir <tag>
+```
+
+The MC event-weight distributions per region: log₁₀|w| per group (w > 0 solid, w < 0 dashed; N,
+N_eff and the negative fraction in the legend) and each factor of the weight. Output:
+`plots/<...>/<dir>/event_weights/<region>.pdf`, `components/<region>/<component>.pdf`, `dy_samples/`
+with several `--dy`; `tables/<...>/<dir>/event_weights/<region>.txt`.
+
+- `--no-components`: the total weight only.
+
+### eμ transfer factor
+
+```bash
+../.venv/bin/python bin/emu_transfer_factor.py --era Run3 --dir <tag>
+```
+
+The eμ transfer factor, signal region over flavour control region on tt̄+tW
+(`WRAnalyzer_tt_tW.root`), and its closure; resolved and boosted (`--resolved`, `--boosted`).
+Output: `plots/<...>/<dir>/emu_transfer_factor_{resolved,boosted}[_tf]_<Era>.pdf`,
+`emu_transfer_factor_boosted_{ejet,mujet}[_tf]_<Era>.pdf`; tables `.tex` and `preview.pdf`.
+
+- `--tf-study --input WRAnalyzer_TTbar.root`: the `_nomass` regions of a production made with
+  `--study transfer-factor --split-groups tt_tW`, fitted below and above 800 GeV, which must stay a
+  bin edge. `--rebin`, `--variable-bins`.
+
+### Jet veto maps
+
+```bash
+../.venv/bin/python scripts/plot_jet_veto_maps.py
+```
+
+The analyzer's jet veto maps, `plots/jet_veto_maps/<era>.pdf`.
+
+## Plot settings and style
+
+| File | Used by |
+| --- | --- |
+| `default.yaml` | every era; 2022 and 2023 use it as is |
+| `run3_subera.yaml` | Run3Summer22, Run3Summer22EE, Run3Summer23, Run3Summer23BPix |
+| `RunIII2024Summer24.yaml` | RunIII2024Summer24, the 2024 and Run3 combinations |
+| `RunIISummer20UL18.yaml` | RunIISummer20UL18 |
+
+- Every file except `default.yaml` starts with `inherit: default` and lists only what differs. An era
+  uses its own file, else the one `plot_settings` names in `data/lumi.yaml`, else `default.yaml`.
+- Uniform bins start at the selection cut and end about where the simulation does; what lies beyond
+  is folded into the last bin. m(ℓℓjj) runs 800 to 8000 GeV in 100 GeV bins. The Run 2 fit bins of
+  `--run2-binning`: resolved m(ℓℓjj) 800, 1000, 1200, 1400, 1600, 2000, 2400, 2800, 3200, 8000 GeV;
+  boosted m(ℓJ) 800, 1000, 1200, 1500, 1800, 8000 GeV, drawn as events per bin.
+- Stack y axis: the top is 10× the highest bin, raised only as far as the labels need; the bottom is a
+  decade below the smallest stacked or data bin and below the smallest signal peak.
+- Figures are 10 inches wide with no text under 20 pt (`wrplotter/plotting_helpers.py`).
+- CMS style: the label inside the frame, top left ("Work in progress"; "Simulation" where no data is
+  drawn), luminosity and energy above the frame on the right; data first in the legend with Garwood
+  errors; the band "Sim. stat. (+ syst.) unc."; the CMS (Petroff) palette, the CAT band colours for
+  limits.
+
+## Data
+
+| File | Holds |
+| --- | --- |
+| `data/lumi.yaml` | eras and combinations: run, year, luminosity, plot-settings file, signal points |
+| `data/plot_settings/` | rebin, axis ranges per region and variable: `default.yaml` plus override files with `inherit: default` |
+| `data/sample_groups.yaml`, `data/dy_samples.yaml` | sample groups, colours, the DY variants and their file tags |
+| `data/cutflows.yaml` | the data stream per channel and the row labels |
+| `data/systematics.yaml`, `data/variables.yaml`, `data/region_shorthands.yaml` | the systematic sources of the band, the variables, region aliases |

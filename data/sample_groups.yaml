@@ -1,0 +1,45 @@
+# data/sample_groups.yaml
+# Sample group definitions shared across all eras.
+#
+# If a future era needs different sample names, add a per-era override mechanism
+# (e.g. restore the base+era merge pattern that previously lived here).
+
+groups:
+  dy:
+    color: "#5790fc"
+    tlatex_alias: "Z+jets"
+    samples: [DYJets]
+    kind: mc
+    stack_position: top   # DY dominates CRs; placed on top (bottom for flavor CRs)
+
+  ttbar:
+    color: "#f89c20"
+    tlatex_alias: "$t\\bar{t}$+tW"
+    samples: [tt_tW]
+    kind: mc
+
+  nonprompt:
+    color: "#e42536"
+    tlatex_alias: "Nonprompt"
+    samples: [Nonprompt]
+    kind: mc
+
+  other:
+    color: "#964a8b"
+    tlatex_alias: "Other backgrounds"
+    samples: [Other]
+    kind: mc
+
+  egamma:
+    color: "#000000"
+    tlatex_alias: "Data"
+    samples: [EGamma]
+    kind: data
+
+  muon:
+    color: "#000000"
+    tlatex_alias: "Data"
+    samples: [Muon]
+    kind: data
+
+order: [other, nonprompt, ttbar, dy, egamma, muon]
